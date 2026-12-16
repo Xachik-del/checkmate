@@ -2,7 +2,7 @@
 class OwnedAssignmentsController < ApplicationController
   def index
     authorize Assignment
-    @assignments = owned_assignments.includes(:checklist, :assignee).order(created_at: :desc)
+    @assignments = owned_assignments.includes(:assignee).order(created_at: :desc)
   end
 
   def show

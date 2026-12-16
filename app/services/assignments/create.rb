@@ -42,6 +42,7 @@ module Assignments
         checklist.assignments.new(
           assignee: User.find_by(id: assignee_id),
           assigned_by: actor,
+          checklist_title: checklist.title,
           due_at: due_at,
           note: note
         )

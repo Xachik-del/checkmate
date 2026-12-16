@@ -25,7 +25,7 @@
         <span class="min-w-0 break-words">
           <span class="font-medium"><%= log.actor.name %></span>
           <%= activity_description(log) %>
-          “<%= log.checklist.title %>”
+          “<%= log.assignment&.checklist_title || log.checklist.title %>”
         </span>
         <time class="text-gray-500" datetime="<%= log.created_at.iso8601 %>"><%= l(log.created_at, format: :long) %> UTC</time>
       </li>

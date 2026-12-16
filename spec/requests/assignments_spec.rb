@@ -58,6 +58,16 @@ RSpec.describe "Assignments" do
       expect(assignment.reload).to be_pending
     end
 
+    it "keeps showing the original title after the checklist is renamed" do
+      checklist.update!(title: "Completely different")
+
+      [ assignments_path, assignment_path(assignment) ].each do |path|
+        get path
+        expect(response.body).to include("Onboarding"), path
+        expect(response.body).not_to include("Completely different"), path
+      end
+    end
+
     it "starts the assignment with a POST" do
       post start_assignment_path(assignment)
 

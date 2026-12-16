@@ -100,9 +100,9 @@ pending ──start!──> in_progress ──complete!──> completed
 
 ## Snapshot architecture
 
-When a checklist is assigned, `Assignments::Create` copies each of its questions (prompt, type, required flag, options, position) into `assignment_questions` in the same transaction that creates the assignment.
+When a checklist is assigned, `Assignments::Create` copies each of its questions (prompt, type, required flag, options, position) into `assignment_questions`, and the checklist title into `assignments.checklist_title`, in the same transaction that creates the assignment.
 
-From that moment the assignment never reads from `questions`. The form, the validation and the answers all use the copies, and `answers.assignment_question_id` points at the copy. So the owner can edit, reorder, add or delete questions without affecting what was already assigned.
+From that moment the assignment never reads from `questions`. The form, the validation and the answers all use the copies, and `answers.assignment_question_id` points at the copy. So the owner can rename the checklist, or edit, reorder, add or delete questions, without affecting what was already assigned.
 
 `source_question_id` is kept only as a reference to the origin. It is nullable with `ON DELETE SET NULL`, so deleting the original question does not touch the snapshot.
 

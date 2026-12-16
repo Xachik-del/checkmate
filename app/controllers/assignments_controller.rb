@@ -9,7 +9,7 @@ class AssignmentsController < ApplicationController
 
   def index
     authorize Assignment
-    @assignments = Current.user.assignments.includes(:checklist, :assigned_by).order(created_at: :desc)
+    @assignments = Current.user.assignments.includes(:assigned_by).order(created_at: :desc)
   end
 
   def show

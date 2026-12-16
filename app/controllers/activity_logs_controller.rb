@@ -16,7 +16,7 @@ class ActivityLogsController < ApplicationController
     @total_pages = [ logs.count.fdiv(PER_PAGE).ceil, 1 ].max
     @page = @total_pages if @page > @total_pages
 
-    @activity_logs = logs.newest_first.includes(:actor, :checklist)
+    @activity_logs = logs.newest_first.includes(:actor, :checklist, :assignment)
       .offset((@page - 1) * PER_PAGE).limit(PER_PAGE)
   end
 end

@@ -13,6 +13,7 @@ class Assignment < ApplicationRecord
 
   scope :open, -> { where.not(status: "completed") }
 
+  validates :checklist_title, presence: true
   validates :note, length: { maximum: 2000 }
   validate :assignee_is_not_the_assigner
   validate :no_other_open_assignment, unless: :completed?

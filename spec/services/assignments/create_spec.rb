@@ -50,6 +50,11 @@ RSpec.describe Assignments::Create do
       expect(snapshot).to eq(original)
     end
 
+    it "survives renaming the checklist" do
+      checklist.update!(title: "Completely different")
+      expect(assignment.reload.checklist_title).to eq("Onboarding")
+    end
+
     it "survives reordering" do
       comment.move("up")
       expect(snapshot).to eq(original)

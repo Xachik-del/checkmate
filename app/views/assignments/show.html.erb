@@ -1,4 +1,4 @@
-<% content_for :title, @assignment.checklist.title %>
+<% content_for :title, @assignment.checklist_title %>
 <%= render "header", assignment: @assignment %>
 
 <% if policy(@assignment).fill? %>

@@ -5,7 +5,7 @@
     <% assignments.each do |assignment| %>
       <li class="card <%= "border-red-300" if assignment.overdue? %>">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <%= link_to assignment.checklist.title, owner_view ? owned_assignment_path(assignment) : assignment_path(assignment), class: "link font-medium" %>
+          <%= link_to assignment.checklist_title, owner_view ? owned_assignment_path(assignment) : assignment_path(assignment), class: "link font-medium" %>
           <div><%= status_badges(assignment) %></div>
         </div>
         <p class="mt-1 text-sm text-gray-600">

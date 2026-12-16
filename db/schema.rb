@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_150001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_160001) do
   create_table "activity_logs", force: :cascade do |t|
     t.integer "actor_id", null: false
     t.integer "checklist_id", null: false
@@ -59,6 +59,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150001) do
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "checklist_title", null: false
     t.index ["assigned_by_id"], name: "index_assignments_on_assigned_by_id"
     t.index ["assignee_id"], name: "index_assignments_on_assignee_id"
     t.index ["checklist_id", "assignee_id"], name: "index_assignments_on_open_checklist_and_assignee", unique: true, where: "status <> 'completed'"

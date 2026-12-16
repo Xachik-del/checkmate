@@ -2,6 +2,7 @@
 class AssignmentQuestion < ApplicationRecord
   belongs_to :assignment
   belongs_to :source_question, class_name: "Question", optional: true
+  has_one :answer, dependent: :restrict_with_exception
 
   enum :question_type, Question.question_types, validate: true
 

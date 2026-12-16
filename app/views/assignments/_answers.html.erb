@@ -1,0 +1,22 @@
+<ol class="space-y-3">
+  <% assignment.assignment_questions.includes(:answer).each.with_index(1) do |question, number| %>
+    <li class="card">
+      <p class="break-words font-medium"><%= number %>. <%= question.prompt %></p>
+      <div class="mt-2 break-words text-sm text-gray-700">
+        <% value = question.answer&.value %>
+        <% case value %>
+        <% when nil %>
+          <span class="text-gray-400">No answer</span>
+        <% when Array %>
+          <ul class="list-disc pl-5">
+            <% value.each do |option| %>
+              <li><%= option %></li>
+            <% end %>
+          </ul>
+        <% else %>
+          <%= simple_format(h(value), {}, sanitize: false) %>
+        <% end %>
+      </div>
+    </li>
+  <% end %>
+</ol>

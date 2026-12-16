@@ -11,6 +11,8 @@ Rails.application.routes.draw do
 
   resources :assignments, only: %i[index show] do
     post :start, on: :member
+    patch :save_draft, on: :member
+    patch :complete, on: :member
   end
   resources :owned_assignments, only: %i[index show]
 

@@ -1,3 +1,9 @@
 <% content_for :title, @assignment.checklist.title %>
 <%= render "assignments/header", assignment: @assignment %>
-<%= render "assignments/questions", assignment: @assignment %>
+
+<% if policy(@assignment).view_answers? %>
+  <%= render "assignments/answers", assignment: @assignment %>
+<% else %>
+  <p class="mb-4 text-sm text-gray-600">Answers will appear here once they are submitted.</p>
+  <%= render "assignments/questions", assignment: @assignment %>
+<% end %>

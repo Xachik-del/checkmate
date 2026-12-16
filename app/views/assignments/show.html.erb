@@ -1,8 +1,11 @@
 <% content_for :title, @assignment.checklist.title %>
 <%= render "header", assignment: @assignment %>
 
-<% if policy(@assignment).start? %>
+<% if policy(@assignment).fill? %>
+  <%= render "form", assignment: @assignment, values: @values, errors: @errors %>
+<% elsif @assignment.completed? %>
+  <%= render "answers", assignment: @assignment %>
+<% else %>
   <div class="mb-6"><%= button_to "Start", start_assignment_path(@assignment), class: "btn btn-primary" %></div>
+  <%= render "questions", assignment: @assignment %>
 <% end %>
-
-<%= render "questions", assignment: @assignment %>

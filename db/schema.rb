@@ -10,7 +10,15 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_130002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_140001) do
+  create_table "answers", force: :cascade do |t|
+    t.integer "assignment_question_id", null: false
+    t.json "value", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assignment_question_id"], name: "index_answers_on_assignment_question_id", unique: true
+  end
+
   create_table "assignment_questions", force: :cascade do |t|
     t.integer "assignment_id", null: false
     t.integer "source_question_id"
@@ -89,6 +97,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_130002) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "answers", "assignment_questions"
   add_foreign_key "assignment_questions", "assignments"
   add_foreign_key "assignment_questions", "questions", column: "source_question_id", on_delete: :nullify
   add_foreign_key "assignments", "checklists"

@@ -5,6 +5,7 @@ class Assignment < ApplicationRecord
   belongs_to :assignee, class_name: "User"
   belongs_to :assigned_by, class_name: "User"
   has_many :assignment_questions, -> { order(:position, :id) }, dependent: :restrict_with_exception
+  has_many :answers, through: :assignment_questions
 
   enum :status,
     { pending: "pending", in_progress: "in_progress", completed: "completed" },
@@ -32,6 +33,36 @@ class Assignment < ApplicationRecord
     raise InvalidTransition, "Only an assignment in progress can be completed" unless in_progress?
 
     update!(status: "completed", completed_at: Time.current)
+  end
+
+  # Returns a hash of validation errors, empty if the draft was saved.
+  def save_draft(values)
+    with_lock do
+      raise InvalidTransition, "Answers can only be edited while the assignment is in progress" unless in_progress?
+
+      validator = AnswerValidator.new(assignment_questions, values, final: false)
+      next validator.errors unless validator.valid?
+
+      store_answers(validator.values)
+      {}
+    end
+  end
+
+  # Takes already validated values keyed by AssignmentQuestion id; nil removes the answer.
+  def store_answers(values)
+    assignment_questions.each do |question|
+      value = values[question.id]
+      answer = question.answer
+
+      if value.nil?
+        answer&.destroy!
+        question.association(:answer).reset
+      elsif answer
+        answer.update!(value: value)
+      else
+        question.create_answer!(value: value)
+      end
+    end
   end
 
   private

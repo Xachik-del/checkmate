@@ -4,11 +4,11 @@
 <%= form_with url: activity_logs_path, method: :get, class: "card mb-6 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end" do |form| %>
   <div>
     <%= form.label :user_id, "User", class: "label" %>
-    <%= form.select :user_id, options_from_collection_for_select(@actors, :id, :name, params[:user_id].to_i), { include_blank: "All users" }, class: "input" %>
+    <%= form.select :user_id, options_from_collection_for_select(@actors, :id, :name, @user_id), { include_blank: "All users" }, class: "input" %>
   </div>
   <div>
     <%= form.label :checklist_id, "Checklist", class: "label" %>
-    <%= form.select :checklist_id, options_from_collection_for_select(@checklists, :id, :title, params[:checklist_id].to_i), { include_blank: "All checklists" }, class: "input" %>
+    <%= form.select :checklist_id, options_from_collection_for_select(@checklists, :id, :title, @checklist_id), { include_blank: "All checklists" }, class: "input" %>
   </div>
   <div class="flex gap-2">
     <%= form.submit "Filter", name: nil, class: "btn btn-primary" %>
@@ -34,7 +34,7 @@
 <% end %>
 
 <% if @total_pages > 1 %>
-  <% filters = { user_id: params[:user_id].presence, checklist_id: params[:checklist_id].presence } %>
+  <% filters = { user_id: @user_id, checklist_id: @checklist_id } %>
   <nav class="mt-6 flex items-center justify-between text-sm" aria-label="Pagination">
     <span>
       <%= link_to "← Newer", activity_logs_path(filters.merge(page: @page - 1)), class: "btn" if @page > 1 %>

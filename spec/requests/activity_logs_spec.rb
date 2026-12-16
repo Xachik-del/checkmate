@@ -60,6 +60,17 @@ RSpec.describe "Activity log" do
     expect(response.body).not_to include(checklist.title)
   end
 
+  %i[user_id checklist_id page].each do |key|
+    [ [ "1" ], { "a" => "1" }, "abc" ].each do |value|
+      it "does not crash on #{key}=#{value.inspect}" do
+        sign_in owner
+        get activity_logs_path, params: { key => value }
+
+        expect(response).to have_http_status(:ok)
+      end
+    end
+  end
+
   it "is append-only" do
     log = ActivityLog.first
 

@@ -16,6 +16,8 @@ Rails.application.routes.draw do
   end
   resources :owned_assignments, only: %i[index show]
 
+  resources :activity_logs, only: :index
+
   get "up" => "rails/health#show", as: :rails_health_check
 
   root "checklists#index"

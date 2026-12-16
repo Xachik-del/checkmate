@@ -18,7 +18,7 @@ class ChecklistsController < ApplicationController
     @checklist = Current.user.checklists.new(checklist_params)
     authorize @checklist
 
-    if @checklist.save
+    if create_checklist
       redirect_to @checklist, notice: "Checklist created. Now add some questions."
     else
       render :new, status: :unprocessable_content
@@ -29,7 +29,7 @@ class ChecklistsController < ApplicationController
   end
 
   def update
-    if @checklist.update(checklist_params)
+    if update_checklist
       redirect_to @checklist, notice: "Checklist updated."
     else
       render :edit, status: :unprocessable_content
@@ -37,11 +37,37 @@ class ChecklistsController < ApplicationController
   end
 
   def destroy
-    @checklist.soft_delete!
+    Checklist.transaction do
+      @checklist.soft_delete!
+      log(:checklist_deleted)
+    end
+
     redirect_to checklists_path, notice: "Checklist deleted.", status: :see_other
   end
 
   private
+    def create_checklist
+      Checklist.transaction do
+        next false unless @checklist.save
+
+        log(:checklist_created)
+        true
+      end
+    end
+
+    def update_checklist
+      Checklist.transaction do
+        next false unless @checklist.update(checklist_params)
+
+        log(:checklist_updated) if @checklist.saved_changes?
+        true
+      end
+    end
+
+    def log(action)
+      ActivityLog.record!(action, actor: Current.user, checklist: @checklist)
+    end
+
     def set_checklist
       @checklist = Current.user.checklists.kept.find(params[:id])
       authorize @checklist

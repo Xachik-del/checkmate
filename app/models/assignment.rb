@@ -26,6 +26,7 @@ class Assignment < ApplicationRecord
       raise InvalidTransition, "Only a pending assignment can be started" unless pending?
 
       update!(status: "in_progress", started_at: Time.current)
+      ActivityLog.record!(:assignment_started, actor: assignee, checklist: checklist, assignment: self)
     end
   end
 

@@ -21,6 +21,8 @@ module Assignments
 
         assignment.store_answers(validator.values)
         assignment.complete!
+        ActivityLog.record!(:assignment_completed,
+          actor: actor, checklist: assignment.checklist, assignment: assignment)
         {}
       end
     end

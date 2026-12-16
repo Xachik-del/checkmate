@@ -10,7 +10,21 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_140001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_150001) do
+  create_table "activity_logs", force: :cascade do |t|
+    t.integer "actor_id", null: false
+    t.integer "checklist_id", null: false
+    t.integer "assignment_id"
+    t.string "action", null: false
+    t.json "metadata", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["actor_id"], name: "index_activity_logs_on_actor_id"
+    t.index ["assignment_id"], name: "index_activity_logs_on_assignment_id"
+    t.index ["checklist_id"], name: "index_activity_logs_on_checklist_id"
+    t.index ["created_at"], name: "index_activity_logs_on_created_at"
+    t.check_constraint "action IN ('checklist_created', 'checklist_updated', 'checklist_deleted', 'assignment_created', 'assignment_started', 'assignment_completed')", name: "activity_logs_action_valid"
+  end
+
   create_table "answers", force: :cascade do |t|
     t.integer "assignment_question_id", null: false
     t.json "value", null: false
@@ -97,6 +111,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_140001) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "activity_logs", "assignments"
+  add_foreign_key "activity_logs", "checklists"
+  add_foreign_key "activity_logs", "users", column: "actor_id"
   add_foreign_key "answers", "assignment_questions"
   add_foreign_key "assignment_questions", "assignments"
   add_foreign_key "assignment_questions", "questions", column: "source_question_id", on_delete: :nullify

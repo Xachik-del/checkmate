@@ -31,10 +31,11 @@ class Question < ApplicationRecord
       siblings = checklist.questions.reload.to_a
       from = siblings.index(self)
       to = direction == "up" ? from - 1 : from + 1
-      next unless to.between?(0, siblings.size - 1)
+      next false unless to.between?(0, siblings.size - 1)
 
       siblings[from], siblings[to] = siblings[to], siblings[from]
       siblings.each.with_index(1) { |question, position| question.update_column(:position, position) }
+      true
     end
   end
 

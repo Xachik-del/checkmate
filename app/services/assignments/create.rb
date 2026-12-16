@@ -19,6 +19,7 @@ module Assignments
       Assignment.transaction do
         assignment.save!
         copy_questions_to(assignment)
+        log_creation_of(assignment)
       end
 
       assignment
@@ -56,6 +57,13 @@ module Assignments
         end
 
         assignment.errors.empty?
+      end
+
+      def log_creation_of(assignment)
+        assignee = assignment.assignee
+        ActivityLog.record!(:assignment_created,
+          actor: actor, checklist: checklist, assignment: assignment,
+          metadata: { assignee_id: assignee.id, assignee_name: assignee.name })
       end
 
       def copy_questions_to(assignment)

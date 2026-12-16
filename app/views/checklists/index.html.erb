@@ -1,0 +1,21 @@
+<% content_for :title, "My checklists" %>
+
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="page-title">My checklists</h1>
+  <%= link_to "New checklist", new_checklist_path, class: "btn btn-primary" %>
+</div>
+
+<% if @checklists.empty? %>
+  <p class="text-gray-600">You have no checklists yet.</p>
+<% else %>
+  <ul class="space-y-3">
+    <% @checklists.each do |checklist| %>
+      <li class="card">
+        <%= link_to checklist.title, checklist, class: "link font-medium" %>
+        <% if checklist.description.present? %>
+          <p class="mt-1 text-sm text-gray-600"><%= truncate(checklist.description, length: 160) %></p>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

@@ -10,7 +10,31 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_112820) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_120002) do
+  create_table "checklists", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "title", null: false
+    t.text "description"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_checklists_on_user_id"
+    t.check_constraint "length(trim(title)) > 0", name: "checklists_title_not_blank"
+  end
+
+  create_table "questions", force: :cascade do |t|
+    t.integer "checklist_id", null: false
+    t.text "prompt", null: false
+    t.string "question_type", null: false
+    t.boolean "required", default: false, null: false
+    t.json "options", default: [], null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["checklist_id", "position"], name: "index_questions_on_checklist_id_and_position"
+    t.check_constraint "question_type IN ('checkbox', 'radio', 'short_text', 'long_text')", name: "questions_type_valid"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -29,5 +53,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_112820) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "checklists", "users"
+  add_foreign_key "questions", "checklists"
   add_foreign_key "sessions", "users"
 end

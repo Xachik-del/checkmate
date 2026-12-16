@@ -1,0 +1,50 @@
+<% content_for :title, @checklist.title %>
+
+<div class="mb-2 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="page-title break-words"><%= @checklist.title %></h1>
+  <div class="flex flex-wrap gap-2">
+    <%= render "actions", checklist: @checklist %>
+    <%= link_to "Edit", edit_checklist_path(@checklist), class: "btn" %>
+    <%= button_to "Delete", @checklist, method: :delete, class: "btn btn-danger", form: { data: { turbo_confirm: "Delete this checklist? Existing assignments and answers will be kept." } } %>
+  </div>
+</div>
+
+<% if @checklist.description.present? %>
+  <div class="mb-6 text-sm text-gray-600"><%= simple_format(@checklist.description) %></div>
+<% end %>
+
+<div class="mb-3 mt-8 flex items-center justify-between">
+  <h2 class="text-lg font-semibold">Questions</h2>
+  <%= link_to "Add question", new_checklist_question_path(@checklist), class: "btn" %>
+</div>
+
+<% questions = @checklist.questions.to_a %>
+<% if questions.empty? %>
+  <p class="text-gray-600">No questions yet.</p>
+<% else %>
+  <ol class="space-y-3">
+    <% questions.each_with_index do |question, index| %>
+      <li class="card flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="break-words font-medium"><%= index + 1 %>. <%= question.prompt %></p>
+          <p class="mt-1 text-xs text-gray-500">
+            <%= question.question_type.humanize %><%= " · required" if question.required? %>
+          </p>
+          <% if question.choice? %>
+            <ul class="mt-2 list-disc pl-5 text-sm text-gray-600">
+              <% question.options.each do |option| %>
+                <li class="break-words"><%= option %></li>
+              <% end %>
+            </ul>
+          <% end %>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <%= button_to "↑", move_checklist_question_path(@checklist, question), method: :patch, params: { direction: "up" }, class: "btn", disabled: index.zero?, "aria-label": "Move up" %>
+          <%= button_to "↓", move_checklist_question_path(@checklist, question), method: :patch, params: { direction: "down" }, class: "btn", disabled: index == questions.size - 1, "aria-label": "Move down" %>
+          <%= link_to "Edit", edit_checklist_question_path(@checklist, question), class: "btn" %>
+          <%= button_to "Delete", [ @checklist, question ], method: :delete, class: "btn btn-danger", form: { data: { turbo_confirm: "Delete this question?" } } %>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+<% end %>

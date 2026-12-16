@@ -16,3 +16,17 @@ RSpec.configure do |config|
   config.include TestHelpers
   config.include RequestHelpers, type: :request
 end
+
+module ChecklistHelpers
+  def create_checklist(user, title: "Onboarding")
+    user.checklists.create!(title: title)
+  end
+
+  def create_question(checklist, type: "short_text", prompt: "Question", required: false, options: [])
+    checklist.questions.create!(question_type: type, prompt: prompt, required: required, options: options)
+  end
+end
+
+RSpec.configure do |config|
+  config.include ChecklistHelpers
+end

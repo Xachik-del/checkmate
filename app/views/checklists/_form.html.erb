@@ -1,0 +1,17 @@
+<%= form_with model: @checklist, class: "card space-y-4" do |form| %>
+  <%= render "shared/errors", object: @checklist %>
+
+  <div>
+    <%= form.label :title, class: "label" %>
+    <%= form.text_field :title, required: true, maxlength: 255, class: "input" %>
+  </div>
+  <div>
+    <%= form.label :description, "Description (optional)", class: "label" %>
+    <%= form.text_area :description, rows: 4, maxlength: 5000, class: "input" %>
+  </div>
+
+  <div class="flex gap-2">
+    <%= form.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", @checklist.persisted? ? checklist_path(@checklist) : checklists_path, class: "btn" %>
+  </div>
+<% end %>

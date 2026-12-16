@@ -1,29 +1,42 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title><%= content_for(:title) || "Checkmate" %></title>
+    <title><%= content_for?(:title) ? "#{content_for(:title)} · Checkmate" : "Checkmate" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Checkmate">
-    <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <%= yield %>
+  <body class="min-h-screen bg-gray-50 text-gray-900">
+    <% if authenticated? %>
+      <header class="border-b border-gray-200 bg-white">
+        <nav class="mx-auto flex max-w-4xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 text-sm">
+          <%= link_to "Checkmate", root_path, class: "text-base font-semibold" %>
+          <%= render "shared/nav_links" %>
+          <span class="ml-auto text-gray-600"><%= Current.user.name %></span>
+          <%= button_to "Sign out", session_path, method: :delete, class: "btn" %>
+        </nav>
+      </header>
+    <% end %>
+
+    <main class="mx-auto max-w-4xl px-4 py-8">
+      <% if notice %>
+        <p class="mb-5 rounded-md bg-green-50 p-3 text-sm text-green-800"><%= notice %></p>
+      <% end %>
+      <% if alert %>
+        <p class="errors mb-5"><%= alert %></p>
+      <% end %>
+
+      <%= yield %>
+    </main>
   </body>
 </html>

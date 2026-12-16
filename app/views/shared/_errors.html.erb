@@ -1,0 +1,9 @@
+<% if object.errors.any? %>
+  <div class="errors" role="alert">
+    <ul class="list-disc pl-5">
+      <% object.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

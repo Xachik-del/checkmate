@@ -4,7 +4,7 @@ A small Rails application for creating checklists, assigning them to other users
 
 ## Versions
 
-- Ruby 3.4.7 (see `.ruby-version`)
+- Ruby 3.4.13 (see `.ruby-version`)
 - Rails 8.1.4
 - SQLite 3
 - Pundit for authorization, Tailwind CSS 4 for styling, RSpec + Capybara for tests

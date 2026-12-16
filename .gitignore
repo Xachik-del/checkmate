@@ -33,3 +33,10 @@
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
+
+# Editor and local tooling
+/.idea/
+/.token-pilot/
+
+/app/assets/builds/*
+!/app/assets/builds/.keep

@@ -32,3 +32,16 @@
     <% end %>
   </ul>
 <% end %>
+
+<% if @total_pages > 1 %>
+  <% filters = { user_id: params[:user_id].presence, checklist_id: params[:checklist_id].presence } %>
+  <nav class="mt-6 flex items-center justify-between text-sm" aria-label="Pagination">
+    <span>
+      <%= link_to "← Newer", activity_logs_path(filters.merge(page: @page - 1)), class: "btn" if @page > 1 %>
+    </span>
+    <span class="text-gray-600">Page <%= @page %> of <%= @total_pages %></span>
+    <span>
+      <%= link_to "Older →", activity_logs_path(filters.merge(page: @page + 1)), class: "btn" if @page < @total_pages %>
+    </span>
+  </nav>
+<% end %>

@@ -67,6 +67,36 @@ RSpec.describe "Activity log" do
     expect { log.destroy! }.to raise_error(ActiveRecord::ReadOnlyRecord)
   end
 
+  describe "pagination" do
+    before do
+      ActivityLog.delete_all
+      120.times { ActivityLog.record!(:checklist_updated, actor: owner, checklist: checklist) }
+      ActivityLog.record!(:checklist_created, actor: bob, checklist: checklist)
+      sign_in owner
+    end
+
+    def events_on_page(params)
+      get activity_logs_path, params: params
+      Nokogiri::HTML(response.body).css("main time").size
+    end
+
+    it "makes the whole history reachable" do
+      expect((1..3).map { |page| events_on_page(page: page) }).to eq([ 50, 50, 21 ])
+    end
+
+    it "keeps the filter in the page links" do
+      get activity_logs_path, params: { user_id: owner.id }
+
+      expect(response.body).to include("page=2", "user_id=#{owner.id}")
+      expect(events_on_page(user_id: owner.id, page: 3)).to eq(20)
+    end
+
+    it "clamps a page number that is out of range" do
+      expect(events_on_page(page: 999)).to eq(21)
+      expect(events_on_page(page: -1)).to eq(50)
+    end
+  end
+
   describe "recording" do
     before { sign_in owner }
 

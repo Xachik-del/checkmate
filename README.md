@@ -149,7 +149,7 @@ It needs no setup for a reviewer, and it supports everything this project relies
 - No password reset, email confirmation or email notifications about new assignments.
 - The assignee is picked from a dropdown, so any signed-in user can see the names (not the emails) of all registered users. A production app would likely limit this to a team or use invitations.
 - Due dates are entered and displayed in UTC; there are no per-user time zones.
-- No pagination. The activity page shows the latest 200 events.
+- Only the activity log is paginated; checklist and assignment lists are not.
 - An assignment cannot be cancelled or edited after it is created, and a deleted checklist cannot be restored from the UI.
 - Append-only is enforced at the application level; `update_all` or raw SQL could still modify log rows.
 - UI is tested with `rack_test`; there are no JavaScript browser tests.
@@ -158,6 +158,6 @@ It needs no setup for a reviewer, and it supports everything this project relies
 
 - Invitations for people who are not registered yet, and email reminders before the due date.
 - Autosave of drafts with Turbo.
-- Pagination for lists and the activity log.
+- Pagination for checklist and assignment lists.
 - Per-user time zones.
 - PostgreSQL for production, with database-level protection of the activity log.

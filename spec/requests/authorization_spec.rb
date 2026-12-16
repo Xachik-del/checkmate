@@ -38,7 +38,7 @@ RSpec.describe "Authorization" do
     it "cannot assign it" do
       target = create_user(name: "Target")
       expect {
-        post checklist_assignments_path(checklist), params: { assignment: { assignee_email: target.email_address } }
+        post checklist_assignments_path(checklist), params: { assignment: { assignee_id: target.id } }
       }.not_to change(Assignment, :count)
       expect_not_found
     end

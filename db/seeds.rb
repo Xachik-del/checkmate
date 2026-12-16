@@ -25,7 +25,7 @@ end
 
 def seed_assignment(checklist, assignee, **attributes)
   assignment = Assignments::Create.new(
-    checklist: checklist, actor: checklist.user, assignee_email: assignee.email_address, **attributes
+    checklist: checklist, actor: checklist.user, assignee_id: assignee.id, **attributes
   ).call
   raise ActiveRecord::RecordInvalid, assignment unless assignment.persisted?
 

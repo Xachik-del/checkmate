@@ -49,7 +49,7 @@ RSpec.describe "Checklist workflow" do
     add_question "Any notes?", "Long text"
 
     click_link "Assign"
-    fill_in "Assignee email", with: "bob@example.com"
+    select "Bob", from: "Assignee"
     click_button "Assign"
     expect(page).to have_text("Checklist assigned.")
 

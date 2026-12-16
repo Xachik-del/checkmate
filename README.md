@@ -147,7 +147,7 @@ It needs no setup for a reviewer, and it supports everything this project relies
 ## Known limitations
 
 - No password reset, email confirmation or email notifications about new assignments.
-- Assigning by email tells the owner whether an address is registered. A production app would likely use invitations instead.
+- The assignee is picked from a dropdown, so any signed-in user can see the names (not the emails) of all registered users. A production app would likely limit this to a team or use invitations.
 - Due dates are entered and displayed in UTC; there are no per-user time zones.
 - No pagination. The activity page shows the latest 200 events.
 - An assignment cannot be cancelled or edited after it is created, and a deleted checklist cannot be restored from the UI.

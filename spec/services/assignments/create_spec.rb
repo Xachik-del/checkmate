@@ -97,10 +97,10 @@ RSpec.describe Assignments::Create do
     expect(assign(checklist, to: owner).errors[:base]).to include(/to yourself/)
   end
 
-  it "rejects an unknown email" do
-    assignment = described_class.new(checklist: checklist, actor: owner, assignee_email: "nobody@example.com").call
+  it "rejects an unknown user" do
+    assignment = described_class.new(checklist: checklist, actor: owner, assignee_id: 0).call
 
-    expect(assignment.errors[:base]).to include("No registered user with this email")
+    expect(assignment.errors[:base]).to include("Select a registered user")
   end
 
   it "rejects a checklist without questions" do
@@ -108,7 +108,7 @@ RSpec.describe Assignments::Create do
   end
 
   it "refuses to act for somebody who does not own the checklist" do
-    service = described_class.new(checklist: checklist, actor: assignee, assignee_email: owner.email_address)
+    service = described_class.new(checklist: checklist, actor: assignee, assignee_id: owner.id)
 
     expect { service.call }.to raise_error(Pundit::NotAuthorizedError)
   end

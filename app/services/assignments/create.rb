@@ -2,10 +2,10 @@ module Assignments
   # Creates an assignment together with the snapshot of the checklist's questions.
   # Returns the assignment: persisted on success, unsaved with errors otherwise.
   class Create
-    def initialize(checklist:, actor:, assignee_email:, due_at: nil, note: nil)
+    def initialize(checklist:, actor:, assignee_id:, due_at: nil, note: nil)
       @checklist = checklist
       @actor = actor
-      @assignee_email = assignee_email
+      @assignee_id = assignee_id
       @due_at = due_at
       @note = note
     end
@@ -30,7 +30,7 @@ module Assignments
     end
 
     private
-      attr_reader :checklist, :actor, :assignee_email, :due_at, :note
+      attr_reader :checklist, :actor, :assignee_id, :due_at, :note
 
       def authorize!
         return if ChecklistPolicy.new(actor, checklist).assign?
@@ -40,7 +40,7 @@ module Assignments
 
       def build_assignment
         checklist.assignments.new(
-          assignee: User.find_by(email_address: assignee_email.to_s),
+          assignee: User.find_by(id: assignee_id),
           assigned_by: actor,
           due_at: due_at,
           note: note
@@ -49,7 +49,7 @@ module Assignments
 
       def assignable?(assignment)
         if assignment.assignee.nil?
-          assignment.errors.add(:base, "No registered user with this email")
+          assignment.errors.add(:base, "Select a registered user")
         elsif checklist.questions.none?
           assignment.errors.add(:base, "Add at least one question before assigning this checklist")
         else

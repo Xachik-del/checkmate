@@ -34,7 +34,7 @@ end
 module AssignmentHelpers
   def assign(checklist, to:, **attributes)
     Assignments::Create.new(
-      checklist: checklist, actor: checklist.user, assignee_email: to.email_address, **attributes
+      checklist: checklist, actor: checklist.user, assignee_id: to.id, **attributes
     ).call
   end
 end

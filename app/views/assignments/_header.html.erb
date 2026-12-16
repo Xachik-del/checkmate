@@ -1,0 +1,12 @@
+<div class="mb-6">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h1 class="page-title break-words"><%= assignment.checklist.title %></h1>
+    <div><%= status_badges(assignment) %></div>
+  </div>
+  <p class="mt-2 text-sm text-gray-600">
+    Assigned by <%= assignment.assigned_by.name %> to <%= assignment.assignee.name %> · <%= due_label(assignment) %>
+  </p>
+  <% if assignment.note.present? %>
+    <div class="card mt-4 text-sm"><%= simple_format(assignment.note) %></div>
+  <% end %>
+</div>

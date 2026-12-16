@@ -1,0 +1,67 @@
+module Assignments
+  # Creates an assignment together with the snapshot of the checklist's questions.
+  # Returns the assignment: persisted on success, unsaved with errors otherwise.
+  class Create
+    def initialize(checklist:, actor:, assignee_email:, due_at: nil, note: nil)
+      @checklist = checklist
+      @actor = actor
+      @assignee_email = assignee_email
+      @due_at = due_at
+      @note = note
+    end
+
+    def call
+      authorize!
+
+      assignment = build_assignment
+      return assignment unless assignable?(assignment)
+
+      Assignment.transaction do
+        assignment.save!
+        copy_questions_to(assignment)
+      end
+
+      assignment
+    rescue ActiveRecord::RecordNotUnique
+      # A concurrent request won the race; the partial unique index rejected this one.
+      assignment.errors.add(:base, "This user already has an open assignment for this checklist")
+      assignment
+    end
+
+    private
+      attr_reader :checklist, :actor, :assignee_email, :due_at, :note
+
+      def authorize!
+        return if ChecklistPolicy.new(actor, checklist).assign?
+
+        raise Pundit::NotAuthorizedError, "not allowed to assign this checklist"
+      end
+
+      def build_assignment
+        checklist.assignments.new(
+          assignee: User.find_by(email_address: assignee_email.to_s),
+          assigned_by: actor,
+          due_at: due_at,
+          note: note
+        )
+      end
+
+      def assignable?(assignment)
+        if assignment.assignee.nil?
+          assignment.errors.add(:base, "No registered user with this email")
+        elsif checklist.questions.none?
+          assignment.errors.add(:base, "Add at least one question before assigning this checklist")
+        else
+          assignment.valid?
+        end
+
+        assignment.errors.empty?
+      end
+
+      def copy_questions_to(assignment)
+        checklist.questions.each do |question|
+          assignment.assignment_questions.create!(AssignmentQuestion.snapshot_attributes(question))
+        end
+      end
+  end
+end

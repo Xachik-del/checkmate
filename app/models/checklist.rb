@@ -1,6 +1,7 @@
 class Checklist < ApplicationRecord
   belongs_to :user
   has_many :questions, -> { order(:position, :id) }, dependent: :restrict_with_exception
+  has_many :assignments, dependent: :restrict_with_exception
 
   # An explicit scope instead of default_scope: assignments and history
   # must still be able to load a deleted checklist.

@@ -1,0 +1,8 @@
+<% content_for :title, @assignment.checklist.title %>
+<%= render "header", assignment: @assignment %>
+
+<% if policy(@assignment).start? %>
+  <div class="mb-6"><%= button_to "Start", start_assignment_path(@assignment), class: "btn btn-primary" %></div>
+<% end %>
+
+<%= render "questions", assignment: @assignment %>

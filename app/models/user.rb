@@ -3,6 +3,8 @@ class User < ApplicationRecord
 
   has_many :sessions, dependent: :destroy
   has_many :checklists, dependent: :restrict_with_exception
+  has_many :assignments, foreign_key: :assignee_id, inverse_of: :assignee, dependent: :restrict_with_exception
+  has_many :assigned_checklists, through: :assignments, source: :checklist
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
   normalizes :name, with: ->(name) { name.strip }

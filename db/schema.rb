@@ -10,7 +10,43 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_120002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_130002) do
+  create_table "assignment_questions", force: :cascade do |t|
+    t.integer "assignment_id", null: false
+    t.integer "source_question_id"
+    t.text "prompt", null: false
+    t.string "question_type", null: false
+    t.boolean "required", default: false, null: false
+    t.json "options", default: [], null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assignment_id", "position"], name: "index_assignment_questions_on_assignment_id_and_position"
+    t.index ["source_question_id"], name: "index_assignment_questions_on_source_question_id"
+    t.check_constraint "question_type IN ('checkbox', 'radio', 'short_text', 'long_text')", name: "assignment_questions_type_valid"
+  end
+
+  create_table "assignments", force: :cascade do |t|
+    t.integer "checklist_id", null: false
+    t.integer "assignee_id", null: false
+    t.integer "assigned_by_id", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "due_at"
+    t.text "note"
+    t.datetime "started_at"
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assigned_by_id"], name: "index_assignments_on_assigned_by_id"
+    t.index ["assignee_id"], name: "index_assignments_on_assignee_id"
+    t.index ["checklist_id", "assignee_id"], name: "index_assignments_on_open_checklist_and_assignee", unique: true, where: "status <> 'completed'"
+    t.index ["checklist_id"], name: "index_assignments_on_checklist_id"
+    t.check_constraint "(status = 'completed') = (completed_at IS NOT NULL)", name: "assignments_completed_at_matches_status"
+    t.check_constraint "(status = 'pending') = (started_at IS NULL)", name: "assignments_started_at_matches_status"
+    t.check_constraint "assignee_id <> assigned_by_id", name: "assignments_not_self_assigned"
+    t.check_constraint "status IN ('pending', 'in_progress', 'completed')", name: "assignments_status_valid"
+  end
+
   create_table "checklists", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "title", null: false
@@ -53,6 +89,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120002) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "assignment_questions", "assignments"
+  add_foreign_key "assignment_questions", "questions", column: "source_question_id", on_delete: :nullify
+  add_foreign_key "assignments", "checklists"
+  add_foreign_key "assignments", "users", column: "assigned_by_id"
+  add_foreign_key "assignments", "users", column: "assignee_id"
   add_foreign_key "checklists", "users"
   add_foreign_key "questions", "checklists"
   add_foreign_key "sessions", "users"

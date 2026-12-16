@@ -1,0 +1,22 @@
+<% if assignments.empty? %>
+  <p class="text-gray-600">No assignments yet.</p>
+<% else %>
+  <ul class="space-y-3">
+    <% assignments.each do |assignment| %>
+      <li class="card <%= "border-red-300" if assignment.overdue? %>">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <%= link_to assignment.checklist.title, owner_view ? owned_assignment_path(assignment) : assignment_path(assignment), class: "link font-medium" %>
+          <div><%= status_badges(assignment) %></div>
+        </div>
+        <p class="mt-1 text-sm text-gray-600">
+          <% if owner_view %>
+            To <%= assignment.assignee.name %> (<%= assignment.assignee.email_address %>)
+          <% else %>
+            From <%= assignment.assigned_by.name %>
+          <% end %>
+          · <%= due_label(assignment) %>
+        </p>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

@@ -30,3 +30,16 @@ end
 RSpec.configure do |config|
   config.include ChecklistHelpers
 end
+
+module AssignmentHelpers
+  def assign(checklist, to:, **attributes)
+    Assignments::Create.new(
+      checklist: checklist, actor: checklist.user, assignee_email: to.email_address, **attributes
+    ).call
+  end
+end
+
+RSpec.configure do |config|
+  config.include AssignmentHelpers
+  config.include ActiveSupport::Testing::TimeHelpers
+end

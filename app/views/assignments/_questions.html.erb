@@ -1,0 +1,11 @@
+<ol class="space-y-3">
+  <% assignment.assignment_questions.each.with_index(1) do |question, number| %>
+    <li class="card">
+      <p class="break-words font-medium">
+        <%= number %>. <%= question.prompt %>
+        <% if question.required? %><span class="text-red-600" title="Required">*</span><% end %>
+      </p>
+      <p class="mt-1 text-xs text-gray-500"><%= question.question_type.humanize %></p>
+    </li>
+  <% end %>
+</ol>
